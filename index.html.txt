@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Shree Sanwariya Cafe</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body { font-family: Arial; background:#fff8e1; text-align:center; }
+h1 { background:#ff6f00; color:white; padding:15px; }
+.menu { background:white; margin:12px; padding:12px; border-radius:10px; box-shadow:0 0 8px rgba(0,0,0,0.1); }
+input { padding:5px; width:60px; text-align:center; }
+button { padding:12px 18px; margin-top:15px; border:none; border-radius:5px; font-size:16px; }
+.whatsapp { background:#25D366; color:white; }
+.upi { background:#673ab7; color:white; }
+.total { font-size:20px; font-weight:bold; margin-top:15px; }
+</style>
+</head>
+
+<body>
+
+<h1>Shree Sanwariya Cafe ☕</h1>
+
+<div id="menuItems"></div>
+
+<div class="total">
+Total: ₹ <span id="total">0</span>
+</div>
+
+<button class="whatsapp" onclick="orderNow()">Order on WhatsApp</button>
+<br>
+<button class="upi" onclick="payNow()">Pay via UPI</button>
+
+<script>
+
+let items = [
+["Cold Coffee",40],
+["Normal Coffee",20],
+["French Fries",35],
+["Normal Sandwich",40],
+["Cheese Sandwich",49],
+["Sawariya Special Pizza",99],
+["Pasta",49],
+["White Sauce Pasta",69],
+["Plain Maggi",20],
+["Vegetable Maggi",39],
+["Masala Cheese Maggi",49],
+["Burger",39],
+["Hot Chocolate Shake",49]
+];
+
+let container = document.getElementById("menuItems");
+
+items.forEach((item,i)=>{
+  container.innerHTML += `
+  <div class="menu">
+    <h3>${item[0]} - ₹${item[1]}</h3>
+    <input type="number" id="item${i}" min="0" value="0" onchange="calculateTotal()">
+  </div>`;
+});
+
+function calculateTotal(){
+  let total = 0;
+  items.forEach((item,i)=>{
+    let qty = parseInt(document.getElementById("item"+i).value) || 0;
+    total += qty * item[1];
+  });
+  document.getElementById("total").innerText = total;
+}
+
+function orderNow(){
+  let total = document.getElementById("total").innerText;
+
+  if(total == 0){
+    alert("Please select at least 1 item");
+    return;
+  }
+
+  let message = "New Order:%0A";
+
+  items.forEach((item,i)=>{
+    let qty = parseInt(document.getElementById("item"+i).value) || 0;
+    if(qty>0){
+      message += item[0] + " x " + qty + "%0A";
+    }
+  });
+
+  message += "%0ATotal Bill: ₹" + total + "%0APayment Mode: UPI";
+
+  window.open("https://wa.me/919329018266?text=" + message);
+}
+
+function payNow(){
+  let total = document.getElementById("total").innerText;
+
+  if(total == 0){
+    alert("Please select items first");
+    return;
+  }
+
+  let upiID = "q94538929@ybl";
+  let name = "Shree Sanwariya Cafe";
+
+  let url = "upi://pay?pa=" + upiID +
+            "&pn=" + encodeURIComponent(name) +
+            "&am=" + total +
+            "&cu=INR";
+
+  window.location.href = url;
+}
+
+</script>
+
+</body>
+</html>
